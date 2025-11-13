@@ -1,0 +1,771 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Chi tiết sản phẩm - Cà Phê Đậm Đà</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="styles/user.css" />
+        <link rel="stylesheet" href="styles/header.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+        <style>
+            /* Product Detail Page Styles */
+            .product-container {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 3rem;
+                margin: 3rem 0;
+                align-items: start;
+            }
+
+            .product-gallery {
+                display: flex;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .product-gallery-main {
+                position: relative;
+                border-radius: 16px;
+                overflow: hidden;
+                background: #f8f6f3;
+                aspect-ratio: 1;
+            }
+
+            .product-gallery-main img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+            .gallery-thumbnails {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 0.75rem;
+            }
+
+            .gallery-thumbnail {
+                border-radius: 12px;
+                overflow: hidden;
+                cursor: pointer;
+                border: 2px solid transparent;
+                transition: border-color 0.2s ease;
+                aspect-ratio: 1;
+            }
+
+            .gallery-thumbnail img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+            .gallery-thumbnail:hover,
+            .gallery-thumbnail.active {
+                border-color: var(--coffee);
+            }
+
+            .product-info {
+                display: flex;
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+
+            .product-header {
+                border-bottom: 1px solid #e2e8f0;
+                padding-bottom: 1.5rem;
+            }
+
+            .product-category {
+                display: inline-block;
+                background: rgba(139, 87, 42, 0.1);
+                color: var(--coffee);
+                padding: 0.5rem 1rem;
+                border-radius: 8px;
+                font-size: 0.875rem;
+                font-weight: 600;
+                margin-bottom: 0.75rem;
+            }
+
+            .product-title {
+                font-family: "Playfair Display", serif;
+                font-size: 2.5rem;
+                font-weight: 700;
+                color: var(--coffee-900);
+                margin: 0.5rem 0;
+            }
+
+            .product-rating {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                margin-bottom: 1rem;
+            }
+
+            .stars {
+                color: #ffc107;
+                font-size: 1rem;
+            }
+
+            .rating-count {
+                color: #666;
+                font-size: 0.875rem;
+            }
+
+            .product-price-section {
+                display: flex;
+                align-items: baseline;
+                gap: 1rem;
+            }
+
+            .product-price {
+                font-size: 2rem;
+                font-weight: 700;
+                color: var(--coffee);
+            }
+
+            .product-original-price {
+                font-size: 1.25rem;
+                color: #999;
+                text-decoration: line-through;
+            }
+
+            .discount-badge {
+                background: #e53e3e;
+                color: white;
+                padding: 0.5rem 0.75rem;
+                border-radius: 6px;
+                font-weight: 600;
+                font-size: 0.875rem;
+            }
+
+            .product-description {
+                line-height: 1.8;
+                color: #4a5568;
+                font-size: 1rem;
+            }
+
+            .product-details {
+                background: #f8fafc;
+                padding: 1.5rem;
+                border-radius: 12px;
+            }
+
+            .detail-row {
+                display: flex;
+                justify-content: space-between;
+                padding: 0.75rem 0;
+                border-bottom: 1px solid #e2e8f0;
+            }
+
+            .detail-row:last-child {
+                border-bottom: none;
+            }
+
+            .detail-label {
+                color: #666;
+                font-weight: 500;
+            }
+
+            .detail-value {
+                font-weight: 600;
+                color: var(--coffee-900);
+            }
+
+            .product-benefits {
+                background: #fffaf5;
+                padding: 1.5rem;
+                border-radius: 12px;
+                border-left: 4px solid var(--coffee);
+            }
+
+            .benefits-title {
+                font-weight: 600;
+                color: var(--coffee-900);
+                margin-bottom: 1rem;
+            }
+
+            .benefits-list {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+            }
+
+            .benefits-list li {
+                padding: 0.5rem 0;
+                color: #555;
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+            }
+
+            .benefits-list li:before {
+                content: "✓";
+                color: var(--coffee);
+                font-weight: 700;
+                font-size: 1.1rem;
+            }
+
+            .quantity-section {
+                display: flex;
+                align-items: center;
+                gap: 1.5rem;
+            }
+
+            .quantity-control {
+                display: flex;
+                align-items: center;
+                border: 1px solid #e2e8f0;
+                border-radius: 8px;
+                overflow: hidden;
+            }
+
+            .quantity-btn {
+                width: 2.5rem;
+                height: 2.5rem;
+                border: none;
+                background: #f7fafc;
+                cursor: pointer;
+                font-size: 1.2rem;
+                transition: background-color 0.2s ease;
+                color: var(--coffee);
+            }
+
+            .quantity-btn:hover {
+                background: #e2e8f0;
+            }
+
+            .quantity-input {
+                width: 3rem;
+                text-align: center;
+                border: none;
+                font-size: 1rem;
+                font-weight: 600;
+                color: var(--coffee-900);
+            }
+
+            .quantity-input:focus {
+                outline: none;
+            }
+
+            .add-to-cart-btn {
+                flex: 1;
+                padding: 1rem 1.5rem;
+                background: var(--coffee);
+                color: white;
+                border: none;
+                border-radius: 8px;
+                font-size: 1rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: background-color 0.2s ease;
+            }
+
+            .add-to-cart-btn:hover {
+                background: var(--coffee-700);
+            }
+
+            .buy-now-btn {
+                flex: 1;
+                padding: 1rem 1.5rem;
+                background: #d6b692;
+                color: var(--coffee-900);
+                border: none;
+                border-radius: 8px;
+                font-size: 1rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: background-color 0.2s ease;
+            }
+
+            .buy-now-btn:hover {
+                background: #c9a685;
+            }
+
+            .action-buttons {
+                display: flex;
+                gap: 1rem;
+            }
+
+            .wishlist-btn {
+                width: 2.5rem;
+                height: 2.5rem;
+                border: 1px solid #e2e8f0;
+                background: white;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 1.2rem;
+                transition: all 0.2s ease;
+            }
+
+            .wishlist-btn:hover {
+                border-color: var(--coffee);
+                color: var(--coffee);
+            }
+
+            .stock-status {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.75rem 0;
+                font-weight: 600;
+            }
+
+            .stock-status.in-stock {
+                color: #22863a;
+            }
+
+            .stock-status.low-stock {
+                color: #ff9800;
+            }
+
+            .related-products {
+                margin-top: 4rem;
+                padding-top: 2rem;
+                border-top: 1px solid #e2e8f0;
+            }
+
+            .related-title {
+                font-family: "Playfair Display", serif;
+                font-size: 1.75rem;
+                font-weight: 700;
+                color: var(--coffee-900);
+                margin-bottom: 2rem;
+            }
+
+            .related-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1.5rem;
+            }
+
+            .product-card {
+                background: white;
+                border-radius: 12px;
+                overflow: hidden;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+                transition: transform 0.2s ease, box-shadow 0.2s ease;
+                cursor: pointer;
+            }
+
+            .product-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+            }
+
+            .product-card-image {
+                width: 100%;
+                height: 200px;
+                object-fit: cover;
+                background: #f8f6f3;
+            }
+
+            .product-card-body {
+                padding: 1rem;
+            }
+
+            .product-card-category {
+                font-size: 0.75rem;
+                color: var(--coffee);
+                font-weight: 600;
+                text-transform: uppercase;
+                margin-bottom: 0.5rem;
+            }
+
+            .product-card-name {
+                font-size: 1rem;
+                font-weight: 600;
+                color: var(--coffee-900);
+                margin-bottom: 0.5rem;
+            }
+
+            .product-card-price {
+                color: var(--coffee);
+                font-weight: 700;
+                margin-bottom: 0.75rem;
+            }
+
+            .product-card-btn {
+                width: 100%;
+                padding: 0.5rem;
+                background: var(--coffee);
+                color: white;
+                border: none;
+                border-radius: 6px;
+                cursor: pointer;
+                font-size: 0.875rem;
+                font-weight: 600;
+                transition: background-color 0.2s ease;
+            }
+
+            .product-card-btn:hover {
+                background: var(--coffee-700);
+            }
+
+            /* Responsive Design */
+            @media (max-width: 1024px) {
+                .product-container {
+                    grid-template-columns: 1fr;
+                    gap: 2rem;
+                }
+
+                .related-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+
+                .product-title {
+                    font-size: 2rem;
+                }
+            }
+
+            @media (max-width: 640px) {
+                .product-container {
+                    gap: 1.5rem;
+                }
+
+                .product-title {
+                    font-size: 1.5rem;
+                }
+
+                .product-price {
+                    font-size: 1.5rem;
+                }
+
+                .related-grid {
+                    grid-template-columns: 1fr;
+                }
+
+                .action-buttons {
+                    flex-direction: column;
+                }
+
+                .quantity-section {
+                    flex-direction: column;
+                }
+
+                .add-to-cart-btn,
+                .buy-now-btn {
+                    width: 100%;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <!-- Header -->
+        <header class="header">
+            <div class="container nav">
+                <div class="brand">
+                    <a href="index2.html">
+                        <img
+                            src="images/logo.svg"
+                            alt="Logo Cà Phê Đậm Đà"
+                            class="brand-logo"
+                        />
+                        <span class="brand-name">Cà Phê Đậm Đà</span>
+                    </a>
+                </div>
+
+                <nav class="menu" aria-label="Chính">
+                    <div class="dropdown">
+                        <a href="products.html">Sản phẩm</a>
+                        <div class="dropdown-content">
+                            <a href="arabica.html">Arabica</a>
+                            <a href="arabica.html">Robusta</a>
+                            <a href="arabica.html">Blend</a>
+                        </div>
+                    </div>
+                    <a href="#ve-chung-toi">Giới thiệu</a>
+                    <a href="#loi-ich">Lợi ích</a>
+                    <a href="#lien-he">Liên hệ</a>
+                    <!-- Account -->
+                    <div class="account-menu" id="accountMenu">
+                        <div class="account-toggle" role="button" tabindex="0" aria-expanded="false">
+                            <i class="fa fa-user"></i>
+                            <span id="accountText">Chào khách hàng 1</span>
+                            <i class="fa fa-caret-down"></i>
+                        </div>
+                        <ul class="account-dropdown" id="accountDropdown" aria-hidden="true">
+                            <!-- Menu items will be added by JavaScript -->
+                        </ul>
+                    </div>
+
+                    <!-- Cart -->
+                    <a href="cart.html" class="badge" aria-label="Giỏ hàng">
+                        Giỏ hàng
+                        <span id="cart-badge" class="badge-count">0</span>
+                    </a>
+                </nav>
+
+                <button
+                    id="menuBtn"
+                    class="mobile-toggle"
+                    aria-expanded="false"
+                    aria-controls="mobileMenu"
+                >
+                    Menu
+                </button>
+            </div>
+        </header>
+
+        <!-- Mobile Menu -->
+        <nav id="mobileMenu" hidden style="position:fixed;inset:64px 16px auto;z-index:60;background:var(--coffee-900);color:#fff;border-radius:14px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);">
+            <a href="products.html">Sản phẩm</a><br />
+            <a href="#ve-chung-toi">Giới thiệu</a><br />
+            <a href="#loi-ich">Lợi ích</a><br />
+            <a href="#lien-he">Liên hệ</a>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="container" style="padding: 2rem 0;">
+            <!-- Breadcrumb -->
+            <div style="margin-bottom: 2rem; color: #666; font-size: 0.875rem;">
+                <a href="index2.html" style="color: var(--coffee); text-decoration: none;">Trang chủ</a>
+                <span style="margin: 0 0.5rem;">›</span>
+                <a href="products.html" style="color: var(--coffee); text-decoration: none;">Sản phẩm</a>
+                <span style="margin: 0 0.5rem;">›</span>
+                <span id="breadcrumbName">Arabica Premium 250g</span>
+            </div>
+
+            <!-- Product Section -->
+            <div class="product-container">
+                <!-- Gallery -->
+                <div class="product-gallery">
+                    <div class="product-gallery-main">
+                        <img id="mainImage" src="images/arabica-premium.jpg" alt="Arabica Premium 250g" />
+                    </div>
+                    <div class="gallery-thumbnails">
+                        <div class="gallery-thumbnail active" onclick="changeImage(0)">
+                            <img src="images/arabica-premium.jpg" alt="View 1" />
+                        </div>
+                        <div class="gallery-thumbnail" onclick="changeImage(1)">
+                            <img src="images/dark-roast.jpg" alt="View 2" />
+                        </div>
+                        <div class="gallery-thumbnail" onclick="changeImage(2)">
+                            <img src="images/espresso.jpg" alt="View 3" />
+                        </div>
+                        <div class="gallery-thumbnail" onclick="changeImage(3)">
+                            <img src="images/signature-blend.jpg" alt="View 4" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Info -->
+                <div class="product-info">
+                    <div class="product-header">
+                        <span class="product-category">Arabica</span>
+                        <h1 class="product-title">Arabica Premium 250g</h1>
+                        
+                        <div class="product-rating">
+                            <span class="stars">★★★★★</span>
+                            <span class="rating-count">(234 đánh giá)</span>
+                        </div>
+
+                        <div class="product-price-section">
+                            <span class="product-price">135.000đ</span>
+                            <span class="product-original-price">180.000đ</span>
+                            <span class="discount-badge">-25%</span>
+                        </div>
+
+                        <div class="stock-status in-stock">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Còn hàng (120 sản phẩm)</span>
+                        </div>
+                    </div>
+
+                    <div class="product-description">
+                        <p>
+                            Hạt cà phê Arabica Premium được tuyển chọn từ những vùng cao ở Ethiopia và Colombia. 
+                            Sản phẩm có hương thơm nhẹ nhàng với vị chua nhẹ và độ ngọt tự nhiên. Được rang ngoài 
+                            tại Việt Nam để giữ nguyên hương vị tuyệt vời.
+                        </p>
+                    </div>
+
+                    <div class="product-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Loại cà phê:</span>
+                            <span class="detail-value">100% Arabica</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Khối lượng:</span>
+                            <span class="detail-value">250g</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Mức độ rang:</span>
+                            <span class="detail-value">Vừa phải (Medium)</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Xuất xứ:</span>
+                            <span class="detail-value">Ethiopia, Colombia</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Hạn sử dụng:</span>
+                            <span class="detail-value">12 tháng</span>
+                        </div>
+                    </div>
+
+                    <div class="product-benefits">
+                        <div class="benefits-title">Đặc điểm nổi bật</div>
+                        <ul class="benefits-list">
+                            <li>Hương thơm tự nhiên, không pha trộn</li>
+                            <li>Vị chua nhẹ với độ ngọt cân bằng</li>
+                            <li>Rang tươi tại Việt Nam</li>
+                            <li>Bảo quản trong bao chân không</li>
+                            <li>Phù hợp cho espresso và phindripod</li>
+                        </ul>
+                    </div>
+
+                    <!-- Quantity & Action -->
+                    <div class="quantity-section">
+                        <div class="quantity-control">
+                            <button class="quantity-btn" type="button">−</button>
+                            <input type="number" id="quantity" class="quantity-input" value="1" min="1" readonly />
+                            <button class="quantity-btn" type="button">+</button>
+                        </div>
+                        <div class="action-buttons" style="flex: 1; display: flex; gap: 1rem;">
+                            <button class="add-to-cart-btn" onclick="addToCart()">
+                                <i class="fas fa-shopping-cart"></i> Thêm vào giỏ
+                            </button>
+                            <button class="wishlist-btn" title="Thêm vào danh sách yêu thích">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Related Products -->
+            <div class="related-products">
+                <h2 class="related-title">Sản phẩm liên quan</h2>
+                <div class="related-grid">
+                    <div class="product-card">
+                        <img class="product-card-image" src="images/arabica-premium.jpg" alt="Arabica Specialty" />
+                        <div class="product-card-body">
+                            <div class="product-card-category">Arabica</div>
+                            <div class="product-card-name">Arabica Specialty 500g</div>
+                            <div class="product-card-price">185.000đ</div>
+                            <button class="product-card-btn">Xem chi tiết</button>
+                        </div>
+                    </div>
+
+                    <div class="product-card">
+                        <img class="product-card-image" src="images/robusta-bold.jpg" alt="Robusta Bold" />
+                        <div class="product-card-body">
+                            <div class="product-card-category">Robusta</div>
+                            <div class="product-card-name">Robusta Bold 500g</div>
+                            <div class="product-card-price">129.000đ</div>
+                            <button class="product-card-btn">Xem chi tiết</button>
+                        </div>
+                    </div>
+
+                    <div class="product-card">
+                        <img class="product-card-image" src="images/signature-blend.jpg" alt="Signature Blend" />
+                        <div class="product-card-body">
+                            <div class="product-card-category">Blend</div>
+                            <div class="product-card-name">Signature Blend 1kg</div>
+                            <div class="product-card-price">265.000đ</div>
+                            <button class="product-card-btn">Xem chi tiết</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer id="lien-he">
+            <div class="container foot">
+                <div>
+                    <h4>Cà Phê Đậm Đà</h4>
+                    <p>Hạt cà phê rang xay chất lượng cao. Đồng hành cùng ly cà phê ngon mỗi ngày.</p>
+                </div>
+                <div>
+                    <h4>Liên hệ</h4>
+                    <p>Hotline: 0901 234 567<br />Email: hello@caphedamda.vn</p>
+                </div>
+                <div>
+                    <h4>Địa chỉ</h4>
+                    <p>123 Phin Street, Quận Caffeine, TP.HCM</p>
+                </div>
+            </div>
+            <div class="container copyright">
+                © 2025 Cà Phê Đậm Đà. All rights reserved.
+            </div>
+        </footer>
+
+        <script>
+            // Gallery images
+            const images = [
+                'images/arabica-premium.jpg',
+                'images/dark-roast.jpg',
+                'images/espresso.jpg',
+                'images/signature-blend.jpg'
+            ];
+
+            function changeImage(index) {
+                const mainImage = document.getElementById('mainImage');
+                mainImage.src = images[index];
+                
+                // Update active thumbnail
+                document.querySelectorAll('.gallery-thumbnail').forEach((el, i) => {
+                    el.classList.toggle('active', i === index);
+                });
+            }
+
+            function addToCart() {
+                const quantity = document.getElementById('quantity').value;
+                alert(`Đã thêm ${quantity} sản phẩm vào giỏ hàng!`);
+            }
+
+            // Initialize logged-in user view
+            document.addEventListener('DOMContentLoaded', function() {
+                setupLoggedInView();
+            });
+
+            function setupLoggedInView() {
+                const accountText = document.getElementById('accountText');
+                const accountDropdown = document.getElementById('accountDropdown');
+                const accountToggle = document.querySelector('.account-toggle');
+
+                if (accountText) {
+                    accountText.textContent = 'Chào khách hàng 1';
+                }
+
+                if (accountDropdown) {
+                    accountDropdown.innerHTML = `
+                        <li><a href="profile.html" class="menu-link"><i class="fa fa-user-circle"></i> Xem hồ sơ</a></li>
+                        <li><a href="#" onclick="handleLogout(event)" class="menu-link"><i class="fa fa-sign-out"></i> Đăng xuất</a></li>
+                    `;
+                }
+
+                if (accountToggle) {
+                    accountToggle.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        accountDropdown.classList.toggle('show');
+                        this.setAttribute('aria-expanded', accountDropdown.classList.contains('show'));
+                    });
+
+                    document.addEventListener('click', function(e) {
+                        if (!e.target.closest('.account-menu')) {
+                            accountDropdown.classList.remove('show');
+                            accountToggle.setAttribute('aria-expanded', 'false');
+                        }
+                    });
+                }
+            }
+
+            function handleLogout(event) {
+                event.preventDefault();
+                sessionStorage.removeItem('isLoggedIn');
+                sessionStorage.removeItem('userEmail');
+                sessionStorage.removeItem('userName');
+                window.location.href = 'index.html';
+            }
+        </script>
+    </body>
+</html>
+
+
+

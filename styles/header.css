@@ -1,0 +1,135 @@
+.header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--coffee-900);
+    color: var(--white);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+}
+.nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+}
+.brand a {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  margin-right: 8px;
+  object-fit: cover;
+  border-radius: 50%;
+  background: #fff;
+  padding: 2px;
+}
+.brand-name {
+  font-size: 18px;
+  font-weight: bold;
+  color: #fff;
+  line-height: 1;
+}
+.menu {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+}
+.menu a { opacity: 0.9; }
+.menu a:hover { opacity: 1; color: var(--gold); }
+.badge { position: relative; display: inline-block; }
+.badge-count {
+    position: absolute;
+    top: -8px;
+    right: -10px;
+    background: var(--gold);
+    color: var(--coffee-900);
+    font-size: 12px;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+}
+.dropdown { position: relative; display: inline-block; }
+.dropdown-content {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: var(--coffee-900);
+    min-width: 200px;
+    border-radius: 8px;
+    padding: 8px 0;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.3);
+    z-index: 100;
+}
+.dropdown:hover .dropdown-content { display: block; }
+.dropdown-content a {
+    display: block;
+    padding: 10px 20px;
+    color: #fff;
+    transition: all 0.2s;
+}
+.dropdown-content a:hover { background: var(--gold); color: var(--coffee-900); }
+.dropdown > a::after { content: '▼'; font-size: 0.8em; margin-left: 5px; }
+.mobile-toggle {
+    display: none;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: transparent;
+    color: var(--white);
+    padding: 8px 10px;
+    border-radius: 8px;
+}
+.search-bar { 
+    display: flex; 
+    align-items: center; 
+    margin: 0 20px; 
+    flex: 1; 
+    max-width: 450px;
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 0;
+    border: 1.5px solid #e0d5c7;
+    box-shadow: 0 2px 8px rgba(92, 61, 46, 0.08);
+    transition: all 0.3s ease;
+}
+
+.search-bar:focus-within {
+    border-color: #d4af37;
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.15);
+}
+
+.search-bar input { 
+    flex: 1; 
+    padding: 10px 14px; 
+    border: none; 
+    outline: none; 
+    font-size: 14px;
+    background: transparent;
+    color: #5c3d2e;
+    font-family: 'Inter', sans-serif;
+}
+
+.search-bar input::placeholder {
+    color: #b8a99f;
+}
+
+.search-btn { 
+    display: none;
+}
+
+@media (max-width: 640px) {
+    .menu { display: none; }
+    .mobile-toggle { display: inline-flex; }
+    .search-bar {
+        max-width: 200px;
+        margin: 0 10px;
+    }
+}
+
+

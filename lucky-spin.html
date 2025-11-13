@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vòng Quay May Mắn - Cà Phê Đậm Đà</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles/user.css" />
+    <link rel="stylesheet" href="styles/header.css" />
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5ede0 0%, #e8dcc8 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .spin-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .spin-title {
+            font-size: 2.5em;
+            color: var(--coffee-900);
+            margin-bottom: 10px;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+        }
+
+        .spin-subtitle {
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        /* Wheel Container */
+        .wheel-wrapper {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            margin: 0 auto 30px;
+        }
+
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg,
+                #d4af37 0deg 72deg,
+                #e67e22 72deg 144deg,
+                #3498db 144deg 216deg,
+                #2ecc71 216deg 288deg,
+                #e74c3c 288deg 360deg
+            );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+
+        .wheel:hover {
+            transform: scale(1.02);
+        }
+
+        .wheel.spinning {
+            cursor: not-allowed;
+        }
+
+        .wheel-inner {
+            width: 90%;
+            height: 90%;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .wheel-segment {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .segment-text {
+            font-weight: 700;
+            font-size: 1.1em;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+            transform: translateY(-80px) rotate(0deg);
+        }
+
+        .segment-1 .segment-text {
+            color: #d4af37;
+            transform: translateY(-80px) rotate(0deg);
+        }
+
+        .segment-2 .segment-text {
+            color: #e67e22;
+            transform: translateY(-80px) rotate(72deg);
+        }
+
+        .segment-3 .segment-text {
+            color: #3498db;
+            transform: translateY(-80px) rotate(144deg);
+        }
+
+        .segment-4 .segment-text {
+            color: #2ecc71;
+            transform: translateY(-80px) rotate(216deg);
+        }
+
+        .segment-5 .segment-text {
+            color: #e74c3c;
+            transform: translateY(-80px) rotate(288deg);
+        }
+
+        /* Pointer/Arrow at top */
+        .wheel-pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 25px solid var(--coffee);
+            z-index: 10;
+        }
+
+        /* Spin Button */
+        .spin-button {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--coffee) 0%, #a0522d 100%);
+            color: white;
+            border: 4px solid #d4af37;
+            font-size: 1.3em;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 25px rgba(139, 69, 19, 0.3);
+            transition: all 0.3s ease;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+        }
+
+        .spin-button:hover:not(:disabled) {
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow: 0 12px 35px rgba(139, 69, 19, 0.4);
+        }
+
+        .spin-button:active:not(:disabled) {
+            transform: translate(-50%, -50%) scale(0.95);
+        }
+
+        .spin-button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        /* Result Modal */
+        .result-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .result-modal.show {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .result-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 400px;
+            width: 95%;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .result-icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+            animation: bounce 0.6s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .result-title {
+            font-size: 1.8em;
+            color: var(--coffee-900);
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .result-discount {
+            font-size: 2.5em;
+            color: #e74c3c;
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .result-text {
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .result-code {
+            background: #f0f0f0;
+            border: 2px solid #d4af37;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-weight: 700;
+            color: var(--coffee);
+            letter-spacing: 2px;
+            font-size: 1.2em;
+        }
+
+        .result-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .btn-close {
+            flex: 1;
+            padding: 12px 24px;
+            background: #f0f0f0;
+            color: #333;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-close:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-use {
+            flex: 1;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, var(--coffee) 0%, #a0522d 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-use:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(139, 69, 19, 0.3);
+        }
+
+        @media (max-width: 640px) {
+            .spin-container {
+                padding: 30px 20px;
+            }
+
+            .spin-title {
+                font-size: 2em;
+            }
+
+            .wheel-wrapper {
+                width: 280px;
+                height: 280px;
+            }
+
+            .spin-button {
+                width: 100px;
+                height: 100px;
+                font-size: 1.1em;
+            }
+
+            .result-content {
+                padding: 30px 20px;
+            }
+
+            .result-title {
+                font-size: 1.5em;
+            }
+
+            .result-discount {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container nav">
+            <div class="brand">
+                <a href="index2.html">
+                    <img
+                        src="images/logo.svg"
+                        alt="Logo Cà Phê Đậm Đà"
+                        class="brand-logo"
+                    />
+                    <span class="brand-name">Cà Phê Đậm Đà</span>
+                </a>
+            </div>
+
+            <!-- Ô tìm kiếm -->
+            <form class="search-bar" role="search" id="searchForm">
+                <button class="search-btn" type="submit">🔍</button>
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Tìm sản phẩm..."
+                    aria-label="Tìm kiếm"
+                />
+            </form>
+
+            <nav class="menu" aria-label="Chính">
+                <div class="dropdown">
+                    <a href="products.html">Sản phẩm</a>
+                    <div class="dropdown-content">
+                        <a href="arabica.html">Arabica</a>
+                        <a href="arabica.html">Robusta</a>
+                        <a href="arabica.html">Blend</a>
+                    </div>
+                </div>
+                <a href="index2.html">Trang chủ</a>
+                <a href="#lien-he">Liên hệ</a>
+                <!-- Tài khoản -->
+                <div class="account-menu" id="accountMenu">
+                    <div class="account-toggle" role="button" tabindex="0" aria-expanded="false">
+                        <i class="fa fa-user"></i>
+                        <span id="accountText">Chào khách hàng 1</span>
+                        <i class="fa fa-caret-down"></i>
+                    </div>
+                    <ul class="account-dropdown" id="accountDropdown" aria-hidden="true"></ul>
+                </div>
+
+                <!-- Giỏ hàng -->
+                <a href="cart.html" class="badge" aria-label="Giỏ hàng">
+                    Giỏ hàng
+                    <span id="cart-badge" class="badge-count">0</span>
+                </a>
+            </nav>
+
+            <button
+                id="menuBtn"
+                class="mobile-toggle"
+                aria-expanded="false"
+                aria-controls="mobileMenu"
+            >
+                Menu
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <div class="spin-container">
+            <h1 class="spin-title">🎡 Vòng Quay May Mắn</h1>
+            <p class="spin-subtitle">Quay để nhận mã giảm giá hấp dẫn!</p>
+
+            <div class="wheel-wrapper">
+                <div class="wheel-pointer"></div>
+                <div class="wheel" id="wheel">
+                    <div class="wheel-inner">
+                        <div class="wheel-segment segment-1">
+                            <div class="segment-text">Freeship</div>
+                        </div>
+                        <div class="wheel-segment segment-2" style="transform: rotate(72deg)">
+                            <div class="segment-text">-10%</div>
+                        </div>
+                        <div class="wheel-segment segment-3" style="transform: rotate(144deg)">
+                            <div class="segment-text">-30%</div>
+                        </div>
+                        <div class="wheel-segment segment-4" style="transform: rotate(216deg)">
+                            <div class="segment-text">-40%</div>
+                        </div>
+                        <div class="wheel-segment segment-5" style="transform: rotate(288deg)">
+                            <div class="segment-text">-20%</div>
+                        </div>
+                    </div>
+                </div>
+                <button class="spin-button" id="spinBtn">QUAY</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Result Modal -->
+    <div class="result-modal" id="resultModal">
+        <div class="result-content">
+            <div class="result-icon">🎉</div>
+            <div class="result-title">Chúc mừng bạn!</div>
+            <div class="result-discount" id="discountText">Freeship</div>
+            <div class="result-text">
+                Bạn đã trúng mã giảm giá. Sao chép mã bên dưới để sử dụng:
+            </div>
+            <div class="result-code" id="codeText">LUCKY2025</div>
+            <div class="result-buttons">
+                <button class="btn-close" onclick="closeResult()">Đóng</button>
+                <button class="btn-use" onclick="useCode()">Mua Ngay</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer id="lien-he">
+        <div class="container foot">
+            <div>
+                <h4>Cà Phê Đậm Đà</h4>
+                <p>
+                    Hạt cà phê rang xay chất lượng cao. Đồng hành cùng ly cà
+                    phê ngon mỗi ngày.
+                </p>
+            </div>
+            <div>
+                <h4>Liên hệ</h4>
+                <p>Hotline: 0901 234 567<br />Email: hello@caphedamda.vn</p>
+            </div>
+            <div>
+                <h4>Địa chỉ</h4>
+                <p>123 Phin Street, Quận Caffeine, TP.HCM</p>
+            </div>
+        </div>
+        <div class="container copyright">
+            © 2025 Cà Phê Đậm Đà. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        const wheel = document.getElementById('wheel');
+        const spinBtn = document.getElementById('spinBtn');
+        const resultModal = document.getElementById('resultModal');
+        const discountText = document.getElementById('discountText');
+        const codeText = document.getElementById('codeText');
+
+        const prizes = [
+            { name: 'Freeship', code: 'FREESHIP2025', color: '#d4af37' },
+            { name: '-10%', code: 'SAVE10', color: '#e67e22' },
+            { name: '-30%', code: 'SAVE30', color: '#3498db' },
+            { name: '-40%', code: 'SAVE40', color: '#2ecc71' },
+            { name: '-20%', code: 'SAVE20', color: '#e74c3c' }
+        ];
+
+        let isSpinning = false;
+
+        spinBtn.addEventListener('click', startSpin);
+
+        function startSpin() {
+            if (isSpinning) return;
+
+            isSpinning = true;
+            spinBtn.disabled = true;
+            wheel.classList.add('spinning');
+
+            // Random số vòng quay (tối thiểu 5 vòng)
+            const spins = Math.floor(Math.random() * 5) + 5;
+            const randomIndex = Math.floor(Math.random() * prizes.length);
+            
+            // Tính toán độ quay (72 độ = 1 section)
+            const baseDegree = spins * 360 + randomIndex * 72;
+            const rotationDegree = baseDegree + Math.random() * 20 - 10;
+
+            // Áp dụng animation quay
+            wheel.style.transition = 'transform 4s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+            wheel.style.transform = `rotate(${rotationDegree}deg)`;
+
+            // Sau khi quay xong
+            setTimeout(() => {
+                showResult(prizes[randomIndex]);
+                isSpinning = false;
+                spinBtn.disabled = false;
+                wheel.classList.remove('spinning');
+                wheel.style.transition = 'transform 0.1s ease';
+            }, 4000);
+        }
+
+        function showResult(prize) {
+            discountText.textContent = prize.name;
+            discountText.style.color = prize.color;
+            codeText.textContent = prize.code;
+            resultModal.classList.add('show');
+        }
+
+        function closeResult() {
+            resultModal.classList.remove('show');
+        }
+
+        function useCode() {
+            const code = codeText.textContent;
+            // Lưu mã vào sessionStorage để sử dụng ở trang khác nếu cần
+            sessionStorage.setItem('discountCode', code);
+            // Điều hướng đến trang products
+            window.location.href = 'products.html';
+        }
+
+        // Close modal khi click outside
+        resultModal.addEventListener('click', (e) => {
+            if (e.target === resultModal) {
+                closeResult();
+            }
+        });
+
+        // Setup search bar
+        function setupSearchBar() {
+            const searchForm = document.getElementById('searchForm');
+            if (searchForm) {
+                searchForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    window.location.href = 'products.html';
+                });
+            }
+        }
+
+        // Setup account menu
+        function setupLoggedInView() {
+            const accountText = document.getElementById('accountText');
+            const accountDropdown = document.getElementById('accountDropdown');
+            const accountToggle = document.querySelector('.account-toggle');
+
+            if (accountText) {
+                accountText.textContent = 'Khách hàng';
+            }
+
+            if (accountDropdown) {
+                accountDropdown.innerHTML = `
+                    <li><a href="profile.html" class="menu-link"><i class="fa fa-user-circle"></i> Xem hồ sơ</a></li>
+                    <li><a href="#" onclick="handleLogout(event)" class="menu-link"><i class="fa fa-sign-out"></i> Đăng xuất</a></li>
+                `;
+            }
+
+            if (accountToggle) {
+                accountToggle.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    accountDropdown.classList.toggle('show');
+                    this.setAttribute('aria-expanded', accountDropdown.classList.contains('show'));
+                });
+
+                document.addEventListener('click', function(e) {
+                    if (!e.target.closest('.account-menu')) {
+                        accountDropdown.classList.remove('show');
+                        accountToggle.setAttribute('aria-expanded', 'false');
+                    }
+                });
+            }
+        }
+
+        function handleLogout(event) {
+            event.preventDefault();
+            sessionStorage.removeItem('isLoggedIn');
+            sessionStorage.removeItem('userEmail');
+            sessionStorage.removeItem('userName');
+            window.location.href = 'index.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            setupSearchBar();
+            setupLoggedInView();
+        });
+    </script>
+</body>
+</html>
